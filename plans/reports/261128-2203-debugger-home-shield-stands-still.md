@@ -65,6 +65,13 @@ Timeline ticks logged with a temporary probe: about 60 per second in the foregro
 app in front they stopped (one log line in 6 s, against one per second before). With the shield
 scrolled away they stopped for the whole 6 s and resumed on return.
 
+## Later change: continuous sway
+
+The owner then asked for the motion the red shield had before: a sway from side to side with no
+rest at the centre. `ShieldTilt` is now `5° × sin(2π t / 3.2 s)`, the same ±5° and 1.6 s per swing
+as the original `easeInOut(duration: 1.6).repeatForever(autoreverses: true)`, for both states.
+The "left, rest, right, rest" rows in the table above describe the first version of the fix.
+
 ## Not verified
 
 - Nothing was run on a real iPhone.

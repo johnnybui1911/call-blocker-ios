@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The animated shield at the top of the home screen.
 ///
-/// In both states the shield leans left, comes back, rests, leans right, comes back, rests.
+/// In both states the shield sways left and right without stopping at the centre.
 /// Protected: two rings also pulse outward. Not protected: the mark becomes an exclamation
 /// point, so the state never depends on colour alone.
 /// With Reduce Motion on, nothing loops and the stamp is a plain state change.
