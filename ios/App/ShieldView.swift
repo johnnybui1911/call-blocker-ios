@@ -1,9 +1,11 @@
+import BlockerCore
 import SwiftUI
 
 /// The animated shield at the top of the home screen.
 ///
-/// Protected: two rings pulse outward. Not protected: the shield rocks slowly and the
-/// mark becomes an exclamation point, so the state never depends on colour alone.
+/// In both states the shield leans left, comes back, rests, leans right, comes back, rests.
+/// Protected: two rings also pulse outward. Not protected: the mark becomes an exclamation
+/// point, so the state never depends on colour alone.
 /// With Reduce Motion on, nothing loops and the stamp is a plain state change.
 struct ShieldView: View {
     let isProtected: Bool
@@ -11,20 +13,17 @@ struct ShieldView: View {
     let stampTrigger: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .largeTitle) private var scaledWidth: CGFloat = 124
     @State private var stampScale: CGFloat = 1
     @State private var stampTilt: Double = 0
+    /// False once the shield is scrolled off the screen; starts true so the loops run by default.
+    @State private var onScreen = true
 
-    /// Not protected: lean left and come back, rest, lean right and come back, rest, repeat.
-    private static let tiltLean = 1.4, tiltRest = 0.4, tiltAmplitude = 5.0
-    private static func tilt(at t: TimeInterval) -> Double {
-        let period = 2 * (tiltLean + tiltRest)
-        let x = t.truncatingRemainder(dividingBy: period)
-        if x < tiltLean { return -tiltAmplitude * sin(.pi * x / tiltLean) }
-        let y = x - tiltLean - tiltRest
-        if y >= 0 && y < tiltLean { return tiltAmplitude * sin(.pi * y / tiltLean) }
-        return 0
+    /// Both loops read the clock, so they hold no state: a status change, a return from the
+    /// background or an unlock cannot leave them stopped. The system stops driving the
+    /// timeline while the app is not being drawn; scrolling the shield away pauses it too.
+    private var loop: AnimationTimelineSchedule {
+        .animation(minimumInterval: nil, paused: reduceMotion || !onScreen)
     }
 
     private var width: CGFloat { min(scaledWidth, 168) }
@@ -39,18 +38,20 @@ struct ShieldView: View {
                 .rotationEffect(.degrees(stampTilt))
         }
         .frame(width: width * 1.9, height: width * 1.9)
+        .background(GeometryReader { geometry in
+            Color.clear.onChange(of: geometry.frame(in: .global).intersects(UIScreen.main.bounds)) { onScreen = $0 }
+        })
         .onChange(of: stampTrigger) { _ in stamp() }
         .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private var tiltedShield: some View {
-        if isProtected || reduceMotion {
+        if reduceMotion {
             shield
         } else {
-            // The timeline only renders while the app is on screen, so it needs no extra pause.
-            TimelineView(.animation) { context in
-                shield.rotationEffect(.degrees(Self.tilt(at: context.date.timeIntervalSinceReferenceDate)))
+            TimelineView(loop) { context in
+                shield.rotationEffect(.degrees(ShieldTilt.degrees(at: context.date.timeIntervalSinceReferenceDate)))
             }
         }
     }
@@ -74,10 +75,9 @@ struct ShieldView: View {
 
     /// Soft halo plus two rings that expand and fade, offset by half a period
     /// (mockup `ring`: scale 0.75 -> 1.55, opacity 0.6 -> 0, 2.4 s ease-out, second ring 1.2 s later).
-    /// Driven by a timeline instead of a repeating animation so it is paused whenever the
-    /// app is not active or the view is off screen; Reduce Motion keeps one still ring.
+    /// Reduce Motion keeps one still ring.
     private var pulse: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: reduceMotion || scenePhase != .active)) { context in
+        TimelineView(loop) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             ZStack {
                 Circle()
