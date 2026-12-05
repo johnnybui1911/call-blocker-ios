@@ -126,7 +126,7 @@ struct CircleIcon: View {
     }
 }
 
-/// A list row that slides left to show "Sửa" and "Bỏ chặn".
+/// A list row that slides left to show "Sửa" and "Bỏ chặn" (or "Bỏ cảnh báo").
 ///
 /// Each row is a native horizontal scroll view, so iOS itself tells a sideways swipe
 /// from a vertical scroll of the list. The actions sit inside the row's own bounds, so
@@ -136,6 +136,8 @@ struct SwipeRow<Content: View>: View {
     let width: CGFloat
     let onEdit: () -> Void
     let onDelete: () -> Void
+    /// "Bỏ chặn" for a blocked entry, "Bỏ cảnh báo" for a warn-only one.
+    var deleteTitle: String = "Bỏ chặn"
     @ViewBuilder let content: () -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -155,7 +157,7 @@ struct SwipeRow<Content: View>: View {
                             .frame(width: width)
                             .id(Self.contentID)
                         action("Sửa", background: Theme.field, foreground: Theme.ink) { close(proxy); onEdit() }
-                        action("Bỏ chặn", background: Theme.danger, foreground: Theme.onDanger) { close(proxy); onDelete() }
+                        action(deleteTitle, background: Theme.danger, foreground: Theme.onDanger) { close(proxy); onDelete() }
                     }
                     .modifier(SnapTargets())
                 }

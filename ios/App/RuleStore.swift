@@ -80,7 +80,7 @@ final class RuleStore: ObservableObject {
         }
         build = BlocklistBuild.evaluate(rules: rules)
         if usesAppGroup, !build.hardCapExceeded {
-            try? writeBlocklist(build.ranges, in: directory)
+            try? writeLists(build, in: directory)
         }
     }
 
@@ -99,7 +99,9 @@ final class RuleStore: ObservableObject {
             next.insert(rule, at: 0)
             isNew = true
         }
-        let blocksNow = isNew && rule.enabled
+        // Only a newly blocked number earns the stamp, the haptic and the range offer.
+        // A warn-only entry still rings, so it is saved quietly.
+        let blocksNow = isNew && rule.enabled && rule.action == .block
         let saved = commit(next, reloadAfterSave: true)
         if saved && blocksNow {
             blockedCount += 1
@@ -142,7 +144,7 @@ final class RuleStore: ObservableObject {
     private func commit(_ next: [BlockRule], reloadAfterSave: Bool) -> Bool {
         let nextBuild = BlocklistBuild.evaluate(rules: next)
         if nextBuild.hardCapExceeded {
-            banner = .error(Vietnamese.hardCapMessage(count: nextBuild.mergedCount))
+            banner = .error(Vietnamese.hardCapMessage(count: nextBuild.totalCount))
             return false
         }
         if previewMode && previewSaveFails {
@@ -183,14 +185,19 @@ final class RuleStore: ObservableObject {
         try RuleArchive.save(next, to: rulesURL)
         loosenProtection(rulesURL)
         if publishBlocklist {
-            try writeBlocklist(BlocklistBuild.evaluate(rules: next).ranges, in: directory)
+            try writeLists(BlocklistBuild.evaluate(rules: next), in: directory)
         }
     }
 
-    private func writeBlocklist(_ ranges: [NumberRange], in directory: URL) throws {
-        let url = directory.appendingPathComponent(BlocklistFile.fileName)
-        try BlocklistFile.write(ranges: ranges, to: url)
-        loosenProtection(url)
+    /// Writes both files the extension reads. The warn list is written even when it is
+    /// empty, so removing the last warn-only entry also removes its label from iOS.
+    private func writeLists(_ build: BlocklistBuild, in directory: URL) throws {
+        let blocklistURL = directory.appendingPathComponent(BlocklistFile.fileName)
+        try BlocklistFile.write(ranges: build.ranges, to: blocklistURL)
+        loosenProtection(blocklistURL)
+        let warnlistURL = directory.appendingPathComponent(WarnlistFile.fileName)
+        try WarnlistFile.write(build.warnEntries(fallbackLabel: Vietnamese.fallbackWarnLabel), to: warnlistURL)
+        loosenProtection(warnlistURL)
     }
 
     private func loosenProtection(_ url: URL) {

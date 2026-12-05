@@ -226,6 +226,25 @@ Extension đọc tuần tự và gọi `addBlockingEntry(withNextSequentialPhone
 
 Bản Debug có thêm trạng thái mẫu cho ảnh chụp Simulator: `-demoState first-run|first-run-on|act-suggest`, `-lookup <chuỗi>` và `-openFile <đường dẫn>` (cùng đường đi với tệp mở từ AirDrop).
 
+## Tính năng đợt 2: Chỉ cảnh báo
+
+Mỗi số hoặc dải số trong danh sách có một trong hai cách xử lý, chọn ở màn **Chặn số** (mục “Khi số này gọi đến”):
+
+- **Chặn**: như trước, máy không đổ chuông.
+- **Chỉ cảnh báo**: máy vẫn đổ chuông, iOS hiện kèm dòng ghi chú của bạn trên màn cuộc gọi đến. Ghi chú trống thì hiện “Cảnh báo (AntiCall)”. App không bao giờ tự gắn chữ “lừa đảo”.
+
+Dùng cho dải số bạn chưa chắc, ví dụ đầu số mà shipper cũng hay gọi. Khi app đề nghị chặn cả dải, có thêm nút **Chỉ cảnh báo cả dải**.
+
+Quy tắc khi các mục chồng nhau: **chặn thắng cảnh báo** (một số vừa bị chặn vừa được cảnh báo thì bị chặn); giữa hai mục cảnh báo, mục **hẹp hơn** thắng (nhãn cụ thể hơn), bằng nhau thì mục đứng trên trong danh sách thắng. Trần 2.000.000 số tính chung cho số chặn và số cảnh báo. Tệp chia sẻ danh sách mang theo cách xử lý của từng dòng; bản app cũ đọc tệp mới thì coi mọi dòng là Chặn.
+
+Cơ chế: `CXCallDirectoryExtensionContext.addIdentificationEntry(withNextSequentialPhoneNumber:label:)`, cùng extension và cùng công tắc trong Cài đặt với chặn. App ghi thêm `warnlist.bin` (dải số + nhãn) cạnh `blocklist.bin`. Logic: `BlockerCore/BlocklistBuild.swift`, `BlockerCore/WarnlistFile.swift`.
+
+Chưa kiểm chứng trên máy thật:
+
+- iOS chỉ hiện nhãn cho số **không** có trong Danh bạ.
+- iOS tự quyết cách cắt nhãn dài (app giữ tối đa 60 ký tự, một dòng).
+- Bộ nhớ và thời gian extension cần cho nhiều số có nhãn chưa đo; nhãn tốn hơn mục chặn. Thử với dải nhỏ trước.
+
 ## Giới hạn iOS
 
 Chưa đo trên máy thật trong môi trường viết code này (không có Xcode, không có iPhone, Call Directory không chạy trên Simulator). Ngưỡng trong app là chỗ đứng an toàn, phải kiểm tra lại khi bạn cài:
@@ -233,7 +252,7 @@ Chưa đo trên máy thật trong môi trường viết code này (không có Xc
 | Ngưỡng | Việc app làm |
 | --- | --- |
 | từ 1.000.000 số | cảnh báo, vẫn cho lưu |
-| trên 2.000.000 số | không cho bật / không ghi `blocklist.bin` |
+| trên 2.000.000 số (chặn + cảnh báo) | không cho bật / không ghi `blocklist.bin`, `warnlist.bin` |
 | đúng 2.000.000 | vẫn cho |
 
 Một đầu số ngắn hơn độ dài đích `n` chữ số thì sinh đúng `10^n` số. `10^6` = 1.000.000 (cảnh báo). `10^7` = 10.000.000 (từ chối).
@@ -243,7 +262,7 @@ Nếu sau khi cài, tải lại báo `maximumEntriesExceeded`, extension biến 
 Những gì CallKit không làm:
 
 - Không chặn SMS, FaceTime, hay cuộc gọi đã nối.
-- Không phân biệt “từ chối” và “im”. Chỉ có chặn im lặng: máy không đổ chuông.
+- Không phân biệt “từ chối” và “im”. Chặn là chặn im lặng: máy không đổ chuông. “Chỉ cảnh báo” thì máy vẫn đổ chuông kèm nhãn.
 - Không đưa lịch sử cuộc gọi vào app.
 - Số nhà mạng đưa cho iOS phải khớp dạng E.164 đã nạp. Nếu cuộc gọi không khớp, thử một quy tắc số đầy đủ với máy thứ hai trước khi kết luận đầu số sai.
 

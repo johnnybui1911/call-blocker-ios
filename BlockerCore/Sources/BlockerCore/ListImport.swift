@@ -87,7 +87,7 @@ public enum ListImport {
         let length = rule.kind == .prefix ? rule.targetLength : NumberInput.fullLength(forPattern: rule.pattern)
         let note = String(rule.note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
         guard case .success(let made) = RuleFactory.make(kind: rule.kind, rawInput: national, targetLength: length,
-                                                          enabled: rule.enabled, note: note),
+                                                          enabled: rule.enabled, note: note, action: rule.action),
               made.pattern == rule.pattern else { return nil }
         return made
     }
