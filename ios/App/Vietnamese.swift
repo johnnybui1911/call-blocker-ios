@@ -104,6 +104,43 @@ enum Vietnamese {
 
     static let alreadyInList = "Số này đã có trong danh sách."
 
+    // MARK: Chỉ cảnh báo
+
+    /// What iOS shows for a warn-only number whose note is empty. Neutral on purpose:
+    /// the app never calls a number a scam on the user's behalf.
+    static let fallbackWarnLabel = "Cảnh báo (AntiCall)"
+
+    static func actionName(_ action: RuleAction) -> String {
+        action == .block ? "Chặn" : "Chỉ cảnh báo"
+    }
+
+    /// One line under the choice in the add sheet.
+    static func actionHint(_ action: RuleAction) -> String {
+        switch action {
+        case .block:
+            return "Máy không đổ chuông khi số này gọi đến."
+        case .warn:
+            return "Máy vẫn đổ chuông và hiện dòng ghi chú bên dưới thay cho số. Hợp với dải số bạn chưa chắc."
+        }
+    }
+
+    /// The label iOS will show for this note, as the sheet previews it.
+    static func warnLabel(for note: String) -> String {
+        WarnLabel.clean(note) ?? fallbackWarnLabel
+    }
+
+    /// Hero line under "Đang bảo vệ".
+    static func coverage(blocked: UInt64, warned: UInt64) -> String {
+        switch (blocked, warned) {
+        case (_, 0):
+            return "Đang chặn \(count(blocked)) số."
+        case (0, _):
+            return "Đang cảnh báo \(count(warned)) số."
+        default:
+            return "Đang chặn \(count(blocked)) số, cảnh báo \(count(warned)) số."
+        }
+    }
+
     static let localOnlySaved = "Đã lưu trên máy. Bản cài thử này chưa chặn được cuộc gọi."
 
     /// The question after a second number that starts like one already blocked.

@@ -25,6 +25,7 @@ struct BlockNumberSheet: View {
     @State private var rawInput = ""
     @State private var note = ""
     @State private var enabled = true
+    @State private var action: RuleAction = .block
     @State private var kindOverride: RuleKind?
     @State private var lengthOverride: Int?
     @State private var didLoad = false
@@ -48,7 +49,7 @@ struct BlockNumberSheet: View {
         let reading = reading
         guard reading.preview.error == nil, let pattern = reading.preview.normalized else { return nil }
         let rule = BlockRule(id: editingID ?? UUID(), kind: reading.kind, rawInput: rawInput, pattern: pattern,
-                             targetLength: reading.targetLength, enabled: enabled, note: note)
+                             targetLength: reading.targetLength, enabled: enabled, note: note, action: action)
         var next = store.rules.filter { $0.id != editingID }
         next.append(rule)
         return BlocklistBuild.evaluate(rules: next)
@@ -59,7 +60,7 @@ struct BlockNumberSheet: View {
         let reading = reading
         guard reading.preview.error == nil, let pattern = reading.preview.normalized else { return nil }
         let draft = BlockRule(id: editingID ?? UUID(), kind: reading.kind, rawInput: rawInput, pattern: pattern,
-                              targetLength: reading.targetLength, enabled: enabled, note: note)
+                              targetLength: reading.targetLength, enabled: enabled, note: note, action: action)
         return store.rules.firstDuplicate(of: draft)
     }
 
@@ -73,13 +74,20 @@ struct BlockNumberSheet: View {
                     label("Số điện thoại hoặc đầu số")
                     numberField
                     liveCard
-                    label("Ghi chú").padding(.top, 8)
-                    TextField("Ví dụ: spam vay tiền", text: $note)
+                    actionChoice
+                    label(action == .warn ? "Dòng chữ hiện khi số này gọi đến" : "Ghi chú").padding(.top, 8)
+                    TextField(action == .warn ? "Ví dụ: Có thể là shipper" : "Ví dụ: spam vay tiền", text: $note)
                         .font(Theme.font(.body))
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.field, in: RoundedRectangle(cornerRadius: Theme.Radius.field, style: .continuous))
-                    Toggle("Chặn ngay", isOn: $enabled)
+                    if action == .warn {
+                        Text("iPhone sẽ hiện: “\(Vietnamese.warnLabel(for: note))”. Không hiện với số đã lưu trong Danh bạ.")
+                            .font(Theme.font(.footnote))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Toggle(action == .warn ? "Bật ngay" : "Chặn ngay", isOn: $enabled)
                         .font(Theme.font(.body, weight: .semibold))
                         .tint(Theme.accent)
                         .padding(.top, 8)
@@ -92,7 +100,7 @@ struct BlockNumberSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(editingID == nil ? "Chặn số" : "Sửa số chặn")
+            .navigationTitle(editingID == nil ? "Chặn số" : "Sửa số")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -116,7 +124,7 @@ struct BlockNumberSheet: View {
 
     private var saveButton: some View {
         Button(action: save) {
-            Text(editingID == nil ? "Chặn" : "Lưu")
+            Text(editingID == nil && action == .block ? "Chặn" : "Lưu")
                 .font(Theme.font(.headline, weight: .heavy))
                 .frame(maxWidth: .infinity, minHeight: Theme.Size.buttonHeight)
                 .foregroundStyle(canSave ? Theme.onAccent : Theme.muted)
@@ -169,7 +177,7 @@ struct BlockNumberSheet: View {
         let isDuplicate = duplicate != nil
         let result = isDuplicate
             ? LiveResult(title: nil, message: Vietnamese.alreadyInList, isValid: false, isError: true)
-            : Self.describe(reading, input: rawInput)
+            : Self.describe(reading, input: rawInput, action: action)
         VStack(alignment: .leading, spacing: 4) {
             if let title = result.title {
                 Text(title)
@@ -185,7 +193,7 @@ struct BlockNumberSheet: View {
                     .foregroundStyle(Theme.warnText)
             }
             if let combined, listWouldBeFull {
-                Text(Vietnamese.hardCapMessage(count: combined.mergedCount))
+                Text(Vietnamese.hardCapMessage(count: combined.totalCount))
                     .font(Theme.font(.footnote))
                     .foregroundStyle(Theme.warnText)
             }
@@ -197,6 +205,24 @@ struct BlockNumberSheet: View {
         .background(result.isValid ? Theme.okBg : Color.clear, in: RoundedRectangle(cornerRadius: Theme.Radius.field, style: .continuous))
         .animation(.easeOut(duration: 0.24), value: result.isValid)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Chặn or Chỉ cảnh báo. At the top level, not under Nâng cao: it decides whether
+    /// the phone rings at all.
+    private var actionChoice: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Khi số này gọi đến")
+            Picker("Khi số này gọi đến", selection: $action) {
+                Text(Vietnamese.actionName(.block)).tag(RuleAction.block)
+                Text(Vietnamese.actionName(.warn)).tag(RuleAction.warn)
+            }
+            .pickerStyle(.segmented)
+            Text(Vietnamese.actionHint(action))
+                .font(Theme.font(.footnote))
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 8)
     }
 
     private var advanced: some View {
@@ -234,7 +260,7 @@ struct BlockNumberSheet: View {
     }
 
     /// Turns a reading into the two lines under the field.
-    static func describe(_ reading: InputReading, input: String) -> LiveResult {
+    static func describe(_ reading: InputReading, input: String, action: RuleAction = .block) -> LiveResult {
         let preview = reading.preview
         if case .normalization(.empty)? = preview.error {
             return LiveResult(title: "Nhập số bạn muốn chặn.", message: "Một số đầy đủ, hoặc ít nhất 6 số đầu để chặn cả dải số.", isValid: false, isError: false)
@@ -246,6 +272,16 @@ struct BlockNumberSheet: View {
             return LiveResult(title: nil, message: Vietnamese.message(for: NormalizeError.empty), isValid: false, isError: false)
         }
         let name = NumberDisplay.formatted(pattern: pattern)
+        if action == .warn {
+            if reading.kind == .fullNumber {
+                return LiveResult(title: "Cảnh báo một số: \(name)", message: "Số này gọi đến máy vẫn đổ chuông, kèm dòng cảnh báo.", isValid: true, isError: false)
+            }
+            var message = "Sẽ cảnh báo \(Vietnamese.count(count)) số bắt đầu bằng \(name)"
+            if let first = preview.first, let last = preview.last {
+                message += ", từ \(NumberDisplay.formatted(number: first)) đến \(NumberDisplay.formatted(number: last))"
+            }
+            return LiveResult(title: "Cảnh báo cả đầu số \(name)", message: message + ". Máy vẫn đổ chuông.", isValid: true, isError: false)
+        }
         if reading.kind == .fullNumber {
             return LiveResult(title: "Chặn một số: \(name)", message: "Chỉ chặn đúng số này.", isValid: true, isError: false)
         }
@@ -267,6 +303,7 @@ struct BlockNumberSheet: View {
             rawInput = rule.rawInput
             enabled = rule.enabled
             note = rule.note
+            action = rule.action
             // Keep what was stored when it differs from what detection would pick today.
             let detected = NumberInput.interpret(rule.rawInput)
             if detected.kind != rule.kind { kindOverride = rule.kind }
@@ -278,13 +315,13 @@ struct BlockNumberSheet: View {
     private func save() {
         let reading = reading
         let result = RuleFactory.make(id: editingID ?? UUID(), kind: reading.kind, rawInput: rawInput,
-                                      targetLength: reading.targetLength, enabled: enabled, note: note)
+                                      targetLength: reading.targetLength, enabled: enabled, note: note, action: action)
         switch result {
         case .failure(let error):
             store.banner = .error(Vietnamese.message(for: error))
         case .success(let rule):
             guard !listWouldBeFull else {
-                store.banner = .error(Vietnamese.hardCapMessage(count: combined?.mergedCount ?? 0))
+                store.banner = .error(Vietnamese.hardCapMessage(count: combined?.totalCount ?? 0))
                 return
             }
             guard store.rules.firstDuplicate(of: rule) == nil else { return }

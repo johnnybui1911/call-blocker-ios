@@ -29,6 +29,11 @@ struct ImportPreviewSheet: View {
         let after = build.mergedCount
         return after > now ? after - now : 0
     }
+    private var addedWarned: UInt64 {
+        let now = store.build.warnedCount
+        let after = build.warnedCount
+        return after > now ? after - now : 0
+    }
     private var canMerge: Bool { !selected.isEmpty && !build.hardCapExceeded }
 
     var body: some View {
@@ -39,7 +44,7 @@ struct ImportPreviewSheet: View {
                         .font(Theme.font(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Chỉ giữ những số bạn muốn chặn. Người gửi tệp chịu trách nhiệm về nội dung của tệp.")
+                    Text("Chỉ giữ những số bạn muốn chặn hoặc cảnh báo. Người gửi tệp chịu trách nhiệm về nội dung của tệp.")
                         .font(Theme.font(.footnote))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -67,7 +72,7 @@ struct ImportPreviewSheet: View {
                     }
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.field, style: .continuous))
                     if build.hardCapExceeded {
-                        Text(Vietnamese.hardCapMessage(count: build.mergedCount))
+                        Text(Vietnamese.hardCapMessage(count: build.totalCount))
                             .font(Theme.font(.footnote))
                             .foregroundStyle(Theme.warnText)
                     }
@@ -106,7 +111,10 @@ struct ImportPreviewSheet: View {
         let skipped = received.rows.count - mergeable.count
         var text = "Tệp có \(received.rows.count) mục, \(mergeable.count) mục mới."
         if skipped > 0 { text += " \(skipped) mục đã có hoặc không đọc được sẽ được bỏ qua." }
-        if !selected.isEmpty { text += " Sẽ chặn thêm \(Vietnamese.count(addedNumbers)) số." }
+        if !selected.isEmpty {
+            text += " Sẽ chặn thêm \(Vietnamese.count(addedNumbers)) số."
+            if addedWarned > 0 { text += " Cảnh báo thêm \(Vietnamese.count(addedWarned)) số." }
+        }
         return text
     }
 
@@ -155,9 +163,10 @@ struct ImportPreviewSheet: View {
         switch row.status {
         case .new:
             let paused = row.rule.enabled ? "" : " Tạm ngưng."
+            let warn = row.rule.action == .warn ? " Chỉ cảnh báo." : ""
             return row.rule.kind == .prefix
-                ? "Cả dải, \(Vietnamese.count(row.count)) số.\(paused)"
-                : "Một số.\(paused)"
+                ? "Cả dải, \(Vietnamese.count(row.count)) số.\(warn)\(paused)"
+                : "Một số.\(warn)\(paused)"
         case .alreadyInList: return "Đã có trong danh sách của bạn."
         case .repeatedInFile: return "Trùng với một dòng phía trên."
         case .invalid: return "Không đọc được số này."

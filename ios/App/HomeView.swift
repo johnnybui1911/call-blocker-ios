@@ -53,8 +53,14 @@ struct HomeView: View {
         HomeStatus.resolve(
             blockingSwitch: status.blockingSwitch,
             listReachesSystem: store.usesAppGroup,
-            numbersCovered: store.build.mergedCount
+            numbersCovered: store.build.totalCount
         )
+    }
+
+    private var hasWarnEntries: Bool { store.rules.contains { $0.action == .warn } }
+
+    private func removeVerb(_ rule: BlockRule) -> String {
+        rule.action == .warn ? "Bỏ cảnh báo" : "Bỏ chặn"
     }
 
     var body: some View {
@@ -71,7 +77,7 @@ struct HomeView: View {
                         .background(Theme.surface, in: cardShape)
                         .padding(.bottom, 16)
                 }
-                Text("Số đang chặn (\(store.rules.count))")
+                Text(hasWarnEntries ? "Số chặn và cảnh báo (\(store.rules.count))" : "Số đang chặn (\(store.rules.count))")
                     .font(Theme.font(.subheadline, weight: .heavy))
                     .foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,7 +89,7 @@ struct HomeView: View {
                     lookup
                 }
                 if !store.rules.isEmpty {
-                    Text("← Vuốt một dòng sang trái để bỏ chặn")
+                    Text(hasWarnEntries ? "← Vuốt một dòng sang trái để sửa hoặc bỏ" : "← Vuốt một dòng sang trái để bỏ chặn")
                         .font(Theme.font(.footnote))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -93,6 +99,9 @@ struct HomeView: View {
                 listCard
                 VStack(spacing: 6) {
                     Text("Số bạn chặn sẽ không làm máy đổ chuông.\nKhông cần tài khoản. Không đọc danh bạ.")
+                    if hasWarnEntries {
+                        Text("Số chỉ cảnh báo vẫn đổ chuông, kèm ghi chú của bạn.")
+                    }
                 }
                 .font(Theme.font(.footnote))
                 .foregroundStyle(Theme.muted)
@@ -171,10 +180,10 @@ struct HomeView: View {
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: ListFile.readableTypes, onCompletion: importFile)
         .alert(
-            "Bỏ chặn \(pendingDelete.map(Vietnamese.name(for:)) ?? "")?",
+            "\(pendingDelete.map(removeVerb) ?? "Bỏ chặn") \(pendingDelete.map(Vietnamese.name(for:)) ?? "")?",
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
         ) {
-            Button("Bỏ chặn", role: .destructive) {
+            Button(pendingDelete.map(removeVerb) ?? "Bỏ chặn", role: .destructive) {
                 if let pendingDelete { store.delete(pendingDelete.id) }
                 pendingDelete = nil
             }
@@ -188,6 +197,12 @@ struct HomeView: View {
             Button("Chặn cả dải") {
                 Haptics.tap()
                 store.upsert(suggestion.makeRule())
+                offeredRange = nil
+            }
+            // For a range the user is not sure about: the phone still rings, with a label.
+            Button("Chỉ cảnh báo cả dải") {
+                Haptics.tap()
+                store.upsert(suggestion.makeRule(action: .warn))
                 offeredRange = nil
             }
             Button("Để sau", role: .cancel) { offeredRange = nil }
@@ -246,7 +261,8 @@ struct HomeView: View {
     private var heroCopy: HeroCopy {
         switch homeStatus {
         case .protecting:
-            return HeroCopy(title: "Đang bảo vệ", detail: "Đang chặn \(Vietnamese.count(store.build.mergedCount)) số.")
+            return HeroCopy(title: "Đang bảo vệ",
+                            detail: Vietnamese.coverage(blocked: store.build.mergedCount, warned: store.build.warnedCount))
         case .readyButEmpty:
             return HeroCopy(title: "Đã bật", detail: "Thêm số đầu tiên để bắt đầu chặn.")
         case .off:
@@ -317,7 +333,8 @@ struct HomeView: View {
                     }
                     SwipeRow(width: cardWidth,
                              onEdit: { sheet = .block(.edit(rule.id)) },
-                             onDelete: { pendingDelete = rule }) {
+                             onDelete: { pendingDelete = rule },
+                             deleteTitle: removeVerb(rule)) {
                         row(rule)
                     }
                 }
@@ -361,23 +378,35 @@ struct HomeView: View {
     }
 
     /// One row is one VoiceOver element: a switch named after the number, with
-    /// "Sửa" and "Bỏ chặn" as custom actions.
+    /// "Sửa" and "Bỏ chặn" (or "Bỏ cảnh báo") as custom actions.
     private func row(_ rule: BlockRule) -> some View {
         let estimate = store.build.estimates.first { $0.id == rule.id }
         let detail = estimate?.invalid == true
             ? "Đầu số này quá ngắn nên chưa được chặn. Chạm để sửa."
             : Vietnamese.detail(for: rule, count: estimate?.count ?? 0)
         let isOn = Binding(get: { rule.enabled }, set: { Haptics.tap(); store.setEnabled(rule.id, $0) })
-        let spoken = [Vietnamese.tag(for: rule), Vietnamese.name(for: rule), detail, rule.note.isEmpty ? nil : rule.note]
+        let isWarn = rule.action == .warn
+        let spoken = [Vietnamese.tag(for: rule), isWarn ? Vietnamese.actionName(.warn) : nil,
+                      Vietnamese.name(for: rule), detail, rule.note.isEmpty ? nil : rule.note]
             .compactMap { $0 }.joined(separator: ", ")
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(Vietnamese.tag(for: rule))
-                    .font(Theme.font(.caption2, weight: .heavy))
-                    .foregroundStyle(Theme.tagInk)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Theme.tagBg, in: Capsule())
+                HStack(spacing: 6) {
+                    Text(Vietnamese.tag(for: rule))
+                        .font(Theme.font(.caption2, weight: .heavy))
+                        .foregroundStyle(Theme.tagInk)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Theme.tagBg, in: Capsule())
+                    if isWarn {
+                        Label(Vietnamese.actionName(.warn), systemImage: "bell.fill")
+                            .font(Theme.font(.caption2, weight: .heavy))
+                            .foregroundStyle(Theme.warnText)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .background(Theme.field, in: Capsule())
+                    }
+                }
                 Text(Vietnamese.title(for: rule))
                     .font(Theme.font(.headline, weight: .heavy))
                     .foregroundStyle(Theme.ink)
@@ -400,7 +429,7 @@ struct HomeView: View {
             .contentShape(Rectangle())
             .onTapGesture { sheet = .block(.edit(rule.id)) }
 
-            Toggle("Chặn", isOn: isOn)
+            Toggle(isWarn ? "Bật" : "Chặn", isOn: isOn)
                 .labelsHidden()
                 .tint(Theme.accent)
         }
@@ -411,9 +440,9 @@ struct HomeView: View {
         .accessibilityRepresentation {
             Toggle(spoken, isOn: isOn)
         }
-        .accessibilityValue(rule.enabled ? "Đang chặn" : "Tạm ngưng")
+        .accessibilityValue(rule.enabled ? (isWarn ? "Đang cảnh báo" : "Đang chặn") : "Tạm ngưng")
         .accessibilityAction(named: "Sửa") { sheet = .block(.edit(rule.id)) }
-        .accessibilityAction(named: "Bỏ chặn") { pendingDelete = rule }
+        .accessibilityAction(named: Text(removeVerb(rule))) { pendingDelete = rule }
     }
 
     // MARK: Dock and toast

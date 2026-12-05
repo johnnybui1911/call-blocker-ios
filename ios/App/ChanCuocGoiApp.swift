@@ -61,10 +61,16 @@ struct DemoState {
     }
 
     private static func sampleRules() -> [BlockRule] {
-        let samples: [(String, String, Bool)] = [("0283999", "Tổng đài quảng cáo", true), ("0901234567", "Môi giới bất động sản", true), ("0247300", "", false)]
-        return samples.compactMap { raw, note, enabled in
+        let samples: [(String, String, Bool, RuleAction)] = [
+            ("0283999", "Tổng đài quảng cáo", true, .block),
+            ("0901234567", "Môi giới bất động sản", true, .block),
+            ("0287300", "Có thể là shipper", true, .warn),
+            ("0247300", "", false, .block),
+        ]
+        return samples.compactMap { raw, note, enabled, action in
             let reading = NumberInput.interpret(raw)
-            return try? RuleFactory.make(kind: reading.kind, rawInput: raw, targetLength: reading.targetLength, enabled: enabled, note: note).get()
+            return try? RuleFactory.make(kind: reading.kind, rawInput: raw, targetLength: reading.targetLength,
+                                         enabled: enabled, note: note, action: action).get()
         }
     }
 }

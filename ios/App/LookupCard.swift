@@ -100,6 +100,12 @@ struct LookupVerdictCard: View {
         case .rangeBlocked(let rules):
             return Copy(icon: "checkmark.shield.fill", title: "Cả dải này đang bị chặn",
                         detail: Self.by(rules), tone: Theme.okInk, background: Theme.okBg)
+        case .warned(let rules):
+            return Copy(icon: "bell.fill", title: "Chỉ cảnh báo, không chặn",
+                        detail: Self.warnedDetail(rules), tone: Theme.warnText, background: Theme.field)
+        case .rangeWarned(let rules):
+            return Copy(icon: "bell.fill", title: "Cả dải này chỉ được cảnh báo",
+                        detail: Self.warnedDetail(rules), tone: Theme.warnText, background: Theme.field)
         case .paused(let rules):
             return Copy(icon: "pause.circle.fill", title: "Chưa chặn: đang tạm ngưng",
                         detail: "Có trong danh sách (\(rules.map(Vietnamese.title(for:)).joined(separator: ", "))) nhưng đang tắt, nên máy vẫn đổ chuông.",
@@ -108,6 +114,12 @@ struct LookupVerdictCard: View {
             return Copy(icon: "phone.fill", title: "Chưa chặn",
                         detail: "Không có trong danh sách. Số này gọi đến máy vẫn đổ chuông.", tone: Theme.ink, background: Theme.field)
         }
+    }
+
+    /// Which entry warns, and the label iOS shows.
+    private static func warnedDetail(_ rules: [BlockRule]) -> String {
+        let label = rules.first.map { Vietnamese.warnLabel(for: $0.note) } ?? Vietnamese.fallbackWarnLabel
+        return by(rules) + "\nMáy vẫn đổ chuông và hiện “\(label)”."
     }
 
     private static func by(_ rules: [BlockRule]) -> String {

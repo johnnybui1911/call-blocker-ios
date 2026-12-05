@@ -106,7 +106,25 @@ Tên hằng `BlocklistFile.fileName`. Không dùng JSON và không dùng UserDef
 
 Dải được gộp trước khi ghi. Giá trị phải vừa `Int64` (kiểu `CXCallDirectoryPhoneNumber`). Ghi qua file `.tmp` rồi thay thế. Đọc từ chối magic sai, version lạ, file cụt, số âm, hoặc số không tăng nghiêm ngặt.
 
-Cả `rules.json` và `blocklist.bin` được đặt `FileProtectionType.none` để extension còn đọc sau khi máy khởi động lại, trước lần mở khóa đầu. Máy tắt vẫn được mã hóa bởi phần cứng. Vì là file trên đĩa, dữ liệu còn sau khi app bị giết.
+### `warnlist.bin`
+
+Tên hằng `WarnlistFile.fileName`. Số “chỉ cảnh báo” (đợt 2). Lưu dải, không lưu từng số, nên file nhỏ dù dải lớn.
+
+```
+0   "CWRN"          4 byte
+4   version         UInt16 = 1
+6   reserved        UInt16 = 0
+8   labelCount      UInt32
+12  segmentCount    UInt32
+16  nhãn            (UInt16 độ dài byte, UTF-8) × labelCount
+    đoạn            (Int64 lower, Int64 upper, UInt32 chỉ số nhãn) × segmentCount, tăng dần, không chồng
+```
+
+`BlockRule.action` là `block` (mặc định, cả với `rules.json` cũ không có khóa này) hoặc `warn`. `BlocklistBuild.evaluate` chia hai: dải `block` gộp vào `ranges` như cũ; dải `warn` bị trừ phần đã chặn (chặn thắng cảnh báo), rồi chia cho mục hẹp nhất, bằng nhau thì mục đứng trước. Kết quả là `warnSegments` rời nhau và rời `ranges`, nên extension gọi `addBlockingEntry` và `addIdentificationEntry` mỗi loại một lần, tăng dần, không trùng. Nhãn là ghi chú đã gọn một dòng, tối đa 60 ký tự; trống thì app dùng “Cảnh báo (AntiCall)”. Trần cứng tính trên `mergedCount + warnedCount`.
+
+App ghi `warnlist.bin` mỗi lần lưu, kể cả khi rỗng, để bỏ mục cảnh báo cuối cùng cũng xóa nhãn khỏi iOS. Extension đọc hai file độc lập: thiếu file nào thì bỏ qua file đó. Khi iOS xin incremental, extension gọi cả `removeAllBlockingEntries()` và `removeAllIdentificationEntries()` rồi nạp lại toàn bộ.
+
+Cả `rules.json`, `blocklist.bin` và `warnlist.bin` được đặt `FileProtectionType.none` để extension còn đọc sau khi máy khởi động lại, trước lần mở khóa đầu. Máy tắt vẫn được mã hóa bởi phần cứng. Vì là file trên đĩa, dữ liệu còn sau khi app bị giết.
 
 ## Chuẩn hóa và ví dụ `028888`
 
@@ -198,8 +216,8 @@ Apple không công bố trần số lượng của Call Directory. Extension cò
 
 Trong app (`Limits`):
 
-- `softCap = 1_000_000`. `mergedCount >= softCap` thì cảnh báo (`reachesSoftCap`), vẫn lưu.
-- `hardCap = 2_000_000`. `mergedCount > hardCap` thì từ chối lưu (đường sửa trong app) hoặc không ghi `blocklist.bin` (đường nhập file). Đúng 2.000.000 vẫn được.
+- `softCap = 1_000_000`. `totalCount >= softCap` thì cảnh báo (`reachesSoftCap`), vẫn lưu. `totalCount` = số chặn + số chỉ cảnh báo.
+- `hardCap = 2_000_000`. `totalCount > hardCap` thì từ chối lưu (đường sửa trong app) hoặc không ghi `blocklist.bin` (đường nhập file). Đúng 2.000.000 vẫn được.
 - `BlocklistFile.write` ném `exceedsHardCap` nếu tổng dải vượt `hardCap`.
 
 PM ghi “cảnh báo khi > 1 triệu, chặn lưu khi > 2 triệu”. Lệch ở biên: code cảnh báo từ **đúng** 1.000.000, và **đúng** 2.000.000 vẫn lưu được.
@@ -236,6 +254,7 @@ Code M2–M5 nằm ở Origin `170cf02` lúc 10:12, rồi ở GitHub `f1d89a4`.
 - Dạng số nhà mạng phải trùng E.164 đã nạp. Nếu cuộc gọi `028…` không khớp, thử một quy tắc số đầy đủ với máy thứ hai trước khi kết luận đầu số sai.
 - Không chặn SMS, FaceTime, cuộc gọi đã nối.
 - Đổi team bắt buộc xóa app. Quên xuất quy tắc là mất `rules.json` cục bộ.
+- “Chỉ cảnh báo” (đợt 2) chưa thử trên máy thật: nhãn không hiện với số có trong Danh bạ; iOS tự cắt nhãn dài; bộ nhớ extension với nhiều mục có nhãn chưa đo.
 
 ## Việc còn mở
 
