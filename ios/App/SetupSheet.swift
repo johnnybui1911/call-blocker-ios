@@ -8,6 +8,9 @@ struct SetupSheet: View {
     @EnvironmentObject private var status: ExtensionStatus
     @EnvironmentObject private var store: RuleStore
     @Environment(\.dismiss) private var dismiss
+    /// Closes the guide and opens Chặn số with this text. Set by the home screen,
+    /// which turns the guide's last step into an invitation to block the first number.
+    var onBlockNumber: ((String) -> Void)?
 
     private var isOn: Bool { status.phase == .enabled && store.usesAppGroup }
 
@@ -19,6 +22,9 @@ struct SetupSheet: View {
                         done
                     } else {
                         steps
+                    }
+                    if store.rules.isEmpty, onBlockNumber != nil {
+                        firstNumberInvite
                     }
                     Text("Không cần tài khoản. Không đọc danh bạ hay lịch sử cuộc gọi. Mọi thứ nằm trên máy bạn.")
                         .font(Theme.font(.footnote))
@@ -80,6 +86,41 @@ struct SetupSheet: View {
         }
     }
 
+    /// The guide's last step: put the first number in the list straight away.
+    private var firstNumberInvite: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Bước cuối")
+                .font(Theme.font(.caption, weight: .heavy))
+                .foregroundStyle(Theme.tagInk)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(Theme.tagBg, in: Capsule())
+            Text("Dán số vừa gọi làm phiền bạn")
+                .font(Theme.font(.headline, weight: .heavy))
+                .foregroundStyle(Theme.ink)
+            Text("Chép số trong mục Gần đây của ứng dụng Điện thoại, rồi dán vào đây để chặn ngay.")
+                .font(Theme.font(.subheadline))
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                PasteButton(payloadType: String.self) { strings in
+                    guard let first = strings.first else { return }
+                    let text = first.trimmingCharacters(in: .whitespacesAndNewlines)
+                    Task { @MainActor in onBlockNumber?(text) }
+                }
+                .buttonBorderShape(.capsule)
+                .tint(Theme.accent)
+                Button { onBlockNumber?("") } label: { CircleIcon(systemName: "keyboard", title: "Tự nhập số") }
+                    .buttonStyle(PressableStyle())
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.field, style: .continuous))
+        .shadow(color: Theme.shadow, radius: 12, y: 6)
+    }
+
     private func step(_ number: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text("\(number)")
@@ -137,7 +178,7 @@ struct SetupSheet: View {
                 if SharedConfig.isConfigured(store.extensionIdentifier) {
                     detail("Bundle ID extension", store.extensionIdentifier)
                 }
-                Text("Call Directory chỉ chạy trên iPhone thật. Bản ký bằng Personal Team thường không có App Group, nên extension không đọc được danh sách. Trước khi xóa app để đổi team, dùng Sao lưu danh sách trong menu.")
+                Text("Call Directory chỉ chạy trên iPhone thật. Bản ký bằng Personal Team thường không có App Group, nên extension không đọc được danh sách. Trước khi xóa app để đổi team, dùng Gửi danh sách chặn trong menu để lưu tệp danh sách.")
                     .font(Theme.font(.footnote))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)

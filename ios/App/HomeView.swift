@@ -10,11 +10,13 @@ private struct ExportPayload: Identifiable {
 private enum HomeSheet: Identifiable {
     case block(BlockNumberRoute)
     case setup
+    case received(ReceivedList)
 
     var id: String {
         switch self {
         case .block(let route): return "block-" + route.id
         case .setup: return "setup"
+        case .received(let list): return "received-" + list.id.uuidString
         }
     }
 }
@@ -35,7 +37,12 @@ struct HomeView: View {
     @State private var sheet: HomeSheet?
     @State private var pendingDelete: BlockRule?
     @State private var importing = false
-    @State private var pendingImport: [BlockRule]?
+    /// The range offered after a second near-identical number, shown once the sheet is gone.
+    @State private var offeredRange: RangeSuggestion?
+    /// The guide opens by itself until blocking is switched on or the first number is added.
+    @AppStorage(FirstRun.guideDoneKey) private var guideDone = false
+    @State private var lookupQuery = ""
+    @FocusState private var lookupFocused: Bool
     @State private var exportPayload: ExportPayload?
     @State private var toastTask: Task<Void, Never>?
     @State private var cardWidth: CGFloat = 0
@@ -73,6 +80,9 @@ struct HomeView: View {
                     .padding(.bottom, store.rules.isEmpty ? 8 : 4)
                     .accessibilityAddTraits(.isHeader)
                 if !store.rules.isEmpty {
+                    lookup
+                }
+                if !store.rules.isEmpty {
                     Text("← Vuốt một dòng sang trái để bỏ chặn")
                         .font(Theme.font(.footnote))
                         .foregroundStyle(Theme.muted)
@@ -105,15 +115,38 @@ struct HomeView: View {
         }
         .task {
             #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if let flag = arguments.firstIndex(of: "-lookup"), arguments.indices.contains(flag + 1) {
+                lookupQuery = arguments[flag + 1]
+            }
+            if let flag = arguments.firstIndex(of: "-openFile"), arguments.indices.contains(flag + 1) {
+                // Same path as a file opened from AirDrop, Zalo or Files.
+                openReceived(ListFile.read(URL(fileURLWithPath: arguments[flag + 1])))
+            }
             guard let demoAction else { return }
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             switch demoAction {
             case "unblock": if let first = store.rules.first { store.delete(first.id) }
+            case "suggest":
+                // Shares its first six digits with 0901 234 567 in the sample list.
+                if let rule = try? RuleFactory.make(kind: .fullNumber, rawInput: "0901239999", targetLength: 11, enabled: true, note: "").get() { store.upsert(rule) }
             default:
                 if let rule = try? RuleFactory.make(kind: .fullNumber, rawInput: "0912345678", targetLength: NumberInput.interpret("0912345678").targetLength, enabled: true, note: "").get() { store.upsert(rule) }
             }
             #endif
         }
+        .task { await openGuideOnFirstRun() }
+        .onChange(of: status.phase) { phase in
+            if phase == .enabled { guideDone = true }
+        }
+        .onChange(of: store.rules.isEmpty) { isEmpty in
+            if !isEmpty { guideDone = true }
+        }
+        .onChange(of: store.rangeSuggestion) { suggestion in
+            // Shown straight away only when no sheet is up; otherwise after it closes.
+            if suggestion != nil, sheet == nil { offerRangeIfAny() }
+        }
+        .onOpenURL { url in openReceived(ListFile.read(url)) }
         .onAppear {
             status.refresh()
             if let demoInput { sheet = .block(.create(prefill: demoInput)) }
@@ -123,18 +156,20 @@ struct HomeView: View {
         }
         .onChange(of: store.banner) { scheduleToastDismissal(for: $0) }
         .onChange(of: store.blockedCount) { _ in Haptics.blocked() }
-        .sheet(item: $sheet) { item in
+        .sheet(item: $sheet, onDismiss: offerRangeIfAny) { item in
             switch item {
             case .block(let route):
                 BlockNumberSheet(route: route, focusOnAppear: demoInput == nil)
             case .setup:
-                SetupSheet()
+                SetupSheet(onBlockNumber: { text in sheet = .block(.create(prefill: text)) })
+            case .received(let list):
+                ImportPreviewSheet(received: list)
             }
         }
         .sheet(item: $exportPayload) { payload in
             ActivityView(items: [payload.url])
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json], onCompletion: importFile)
+        .fileImporter(isPresented: $importing, allowedContentTypes: ListFile.readableTypes, onCompletion: importFile)
         .alert(
             "Bỏ chặn \(pendingDelete.map(Vietnamese.name(for:)) ?? "")?",
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
@@ -145,18 +180,19 @@ struct HomeView: View {
             }
             Button("Giữ lại", role: .cancel) { pendingDelete = nil }
         }
-        .confirmationDialog(
-            "Thay danh sách hiện tại?",
-            isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button("Thay thế", role: .destructive) {
-                if let pendingImport { store.replaceAll(with: pendingImport) }
-                pendingImport = nil
+        .alert(
+            offeredRange.map { "Chặn cả dải \(NumberDisplay.formatted(pattern: $0.pattern))…?" } ?? "",
+            isPresented: Binding(get: { offeredRange != nil }, set: { if !$0 { offeredRange = nil } }),
+            presenting: offeredRange
+        ) { suggestion in
+            Button("Chặn cả dải") {
+                Haptics.tap()
+                store.upsert(suggestion.makeRule())
+                offeredRange = nil
             }
-            Button("Hủy", role: .cancel) { pendingImport = nil }
-        } message: {
-            Text("Các số đang chặn sẽ được thay bằng danh sách trong tệp.")
+            Button("Để sau", role: .cancel) { offeredRange = nil }
+        } message: { suggestion in
+            Text(Vietnamese.rangeOffer(suggestion))
         }
     }
 
@@ -173,8 +209,8 @@ struct HomeView: View {
             Spacer(minLength: 8)
             Menu {
                 Button { sheet = .setup } label: { Label("Cách bật chặn cuộc gọi", systemImage: "questionmark.circle") }
-                Button(action: exportList) { Label("Sao lưu danh sách", systemImage: "square.and.arrow.up") }
-                Button { importing = true } label: { Label("Khôi phục danh sách", systemImage: "square.and.arrow.down") }
+                Button(action: exportList) { Label("Gửi danh sách chặn", systemImage: "square.and.arrow.up") }
+                Button { importing = true } label: { Label("Nhận danh sách từ tệp", systemImage: "square.and.arrow.down") }
                 Picker("Giao diện", selection: $appearance) {
                     Text("Theo hệ thống").tag(Appearance.system.rawValue)
                     Text("Sáng").tag(Appearance.light.rawValue)
@@ -265,8 +301,17 @@ struct HomeView: View {
         VStack(spacing: 0) {
             if store.rules.isEmpty {
                 emptyState
+            } else if visibleRules.isEmpty {
+                Text("Không có số nào trong danh sách khớp với “\(lookupQuery)”.")
+                    .font(Theme.font(.subheadline))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+                    .padding(.horizontal, 16)
             } else {
-                ForEach(Array(store.rules.enumerated()), id: \.element.id) { index, rule in
+                ForEach(Array(visibleRules.enumerated()), id: \.element.id) { index, rule in
                     if index > 0 {
                         Rectangle().fill(Theme.hairline).frame(height: 1).padding(.leading, 16)
                     }
@@ -284,6 +329,19 @@ struct HomeView: View {
         .background(Theme.surface)
         .clipShape(cardShape)
         .shadow(color: Theme.shadow, radius: 16, y: 10)
+    }
+
+    private var visibleRules: [BlockRule] { RuleLookup.filter(store.rules, query: lookupQuery) }
+
+    private var lookup: some View {
+        VStack(spacing: 8) {
+            LookupField(query: $lookupQuery, focused: $lookupFocused)
+            LookupVerdictCard(verdict: RuleLookup.verdict(for: lookupQuery, in: store.rules)) { number in
+                lookupFocused = false
+                sheet = .block(.create(prefill: number))
+            }
+        }
+        .padding(.bottom, 8)
     }
 
     private var emptyState: some View {
@@ -403,13 +461,32 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Backup and restore
+    // MARK: First run and range offer
+
+    /// Opens the guide on launch while it is not done, the list is empty and iOS has not
+    /// reported the switch on. An owner who updates with numbers in the list never sees it,
+    /// and a build that can never reach "Đã bật" stops once a number is added.
+    private func openGuideOnFirstRun() async {
+        guard !guideDone, demoInput == nil else { return }
+        // Give the status check a moment so an enabled phone skips the guide.
+        try? await Task.sleep(nanoseconds: 700_000_000)
+        guard !guideDone, store.rules.isEmpty, status.phase != .enabled, sheet == nil else { return }
+        sheet = .setup
+    }
+
+    private func offerRangeIfAny() {
+        guard let suggestion = store.rangeSuggestion else { return }
+        store.rangeSuggestion = nil
+        offeredRange = suggestion
+    }
+
+    // MARK: Send and receive
 
     private func exportList() {
         do {
             exportPayload = ExportPayload(url: try store.exportFileURL())
         } catch {
-            store.banner = .error("Không sao lưu được. \(error.localizedDescription)")
+            store.banner = .error("Không tạo được tệp danh sách. \(error.localizedDescription)")
         }
     }
 
@@ -418,18 +495,16 @@ struct HomeView: View {
         case .failure(let error):
             store.banner = .error("Không mở được tệp. \(error.localizedDescription)")
         case .success(let url):
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            do {
-                let decoded = try JSONDecoder().decode([BlockRule].self, from: Data(contentsOf: url))
-                if store.rules.isEmpty {
-                    store.replaceAll(with: decoded)
-                } else {
-                    pendingImport = decoded
-                }
-            } catch {
-                store.banner = .error("Tệp này không phải bản sao lưu của AntiCall.")
-            }
+            openReceived(ListFile.read(url))
+        }
+    }
+
+    private func openReceived(_ result: Result<[BlockRule], ListImport.ReadError>) {
+        switch result {
+        case .failure(let error):
+            store.banner = .error(ListFile.message(for: error))
+        case .success(let incoming):
+            sheet = .received(ReceivedList(rows: ListImport.plan(incoming: incoming, existing: store.rules)))
         }
     }
 }

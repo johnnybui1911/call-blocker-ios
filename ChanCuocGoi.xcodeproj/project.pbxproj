@@ -10,12 +10,16 @@
 		0A51816CB9AD3A894C46067A /* SharedConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A441BBB0AD2DDCF6A972F0B /* SharedConfig.swift */; };
 		108F8C9F033282EC3DA2122F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77583B107849C54BF763BF1 /* HomeView.swift */; };
 		1AB323EB2C03254F2DDAEE05 /* SharedConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A441BBB0AD2DDCF6A972F0B /* SharedConfig.swift */; };
+		1D3486CBEB54EDE0A487409C /* ImportPreviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05B24FA904D053476113D408 /* ImportPreviewSheet.swift */; };
 		1ECBBBD0664DC679E0671465 /* ShieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4A70453979F4A805512969 /* ShieldView.swift */; };
+		1F3D4CDCA68257BB97BBF973 /* LookupCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1776A7108ECE56A366D1A1C8 /* LookupCard.swift */; };
 		2B69FFE52ECD4ABD551EB1A6 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A93FC68D31A11A624AA4FBBC /* ActivityView.swift */; };
 		310903F886B4CFA327953AA2 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DDCB4DA31621BD3BA694FE /* Feedback.swift */; };
 		43FBE9B61B93F57C314D776A /* ChanCuocGoiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345A79468760236127D3574B /* ChanCuocGoiApp.swift */; };
 		6907612725A8843AD8C7DDDA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B176404E2C8F726B07251942 /* PrivacyInfo.xcprivacy */; };
+		6B602986CECDC13C769451ED /* ListFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3784682214C6E56DFE21700 /* ListFile.swift */; };
 		7E020F8D567D2A100281B491 /* CallDirectoryExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2864B8D533643C2E9A59021D /* CallDirectoryExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7E65356A0EF286C558F68079 /* FirstRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C25D18092EF67CE3AF8A2D8 /* FirstRun.swift */; };
 		844C7D447178AEB178907D72 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E10B86FEF30D1F65F60B1B9 /* Theme.swift */; };
 		88765D9875FC58D74ECD5554 /* BlockerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2C6536C0857961B0549B8A85 /* BlockerCore */; };
 		8BC6095E8B5410B4D2B5732C /* SetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE70C83F8F6F788A96F48F1 /* SetupSheet.swift */; };
@@ -54,12 +58,15 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		05B24FA904D053476113D408 /* ImportPreviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportPreviewSheet.swift; sourceTree = "<group>"; };
 		06B4C802D8B2E1858D9EE0B9 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		13AB03C76B1F2B20855E6A8E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		13DDCB4DA31621BD3BA694FE /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
+		1776A7108ECE56A366D1A1C8 /* LookupCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookupCard.swift; sourceTree = "<group>"; };
 		1E10B86FEF30D1F65F60B1B9 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		2864B8D533643C2E9A59021D /* CallDirectoryExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CallDirectoryExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2A441BBB0AD2DDCF6A972F0B /* SharedConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedConfig.swift; sourceTree = "<group>"; };
+		2C25D18092EF67CE3AF8A2D8 /* FirstRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstRun.swift; sourceTree = "<group>"; };
 		345A79468760236127D3574B /* ChanCuocGoiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChanCuocGoiApp.swift; sourceTree = "<group>"; };
 		4B5A3C0425A9B1A9E5A2DA49 /* Extension.AppGroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Extension.AppGroup.entitlements; sourceTree = "<group>"; };
 		621DE51064536AE96DDDADE3 /* RuleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleStore.swift; sourceTree = "<group>"; };
@@ -74,6 +81,7 @@
 		B720687835F3A6654840B490 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BBAE69FECF7870DE2C268D9B /* App.AppGroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.AppGroup.entitlements; sourceTree = "<group>"; };
 		C0D2E80A30996B23B58A5834 /* BlockerCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BlockerCore; path = BlockerCore; sourceTree = SOURCE_ROOT; };
+		C3784682214C6E56DFE21700 /* ListFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListFile.swift; sourceTree = "<group>"; };
 		C51DEB0B2EDD2E10467EE064 /* BlockNumberSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockNumberSheet.swift; sourceTree = "<group>"; };
 		E4F86561C3D0F029BF01E72A /* Extension.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Extension.xcconfig; sourceTree = "<group>"; };
 		EE71D83A2E3AEE379C645E3D /* ExtensionStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionStatus.swift; sourceTree = "<group>"; };
@@ -152,7 +160,11 @@
 				345A79468760236127D3574B /* ChanCuocGoiApp.swift */,
 				EE71D83A2E3AEE379C645E3D /* ExtensionStatus.swift */,
 				13DDCB4DA31621BD3BA694FE /* Feedback.swift */,
+				2C25D18092EF67CE3AF8A2D8 /* FirstRun.swift */,
 				F77583B107849C54BF763BF1 /* HomeView.swift */,
+				05B24FA904D053476113D408 /* ImportPreviewSheet.swift */,
+				C3784682214C6E56DFE21700 /* ListFile.swift */,
+				1776A7108ECE56A366D1A1C8 /* LookupCard.swift */,
 				13AB03C76B1F2B20855E6A8E /* PrivacyInfo.xcprivacy */,
 				621DE51064536AE96DDDADE3 /* RuleStore.swift */,
 				EEE70C83F8F6F788A96F48F1 /* SetupSheet.swift */,
@@ -315,7 +327,11 @@
 				43FBE9B61B93F57C314D776A /* ChanCuocGoiApp.swift in Sources */,
 				F7A4CB112C7D844730075588 /* ExtensionStatus.swift in Sources */,
 				310903F886B4CFA327953AA2 /* Feedback.swift in Sources */,
+				7E65356A0EF286C558F68079 /* FirstRun.swift in Sources */,
 				108F8C9F033282EC3DA2122F /* HomeView.swift in Sources */,
+				1D3486CBEB54EDE0A487409C /* ImportPreviewSheet.swift in Sources */,
+				6B602986CECDC13C769451ED /* ListFile.swift in Sources */,
+				1F3D4CDCA68257BB97BBF973 /* LookupCard.swift in Sources */,
 				BE0321C48F491D8ED97D2AB0 /* RuleStore.swift in Sources */,
 				8BC6095E8B5410B4D2B5732C /* SetupSheet.swift in Sources */,
 				1AB323EB2C03254F2DDAEE05 /* SharedConfig.swift in Sources */,

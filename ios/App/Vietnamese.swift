@@ -105,4 +105,13 @@ enum Vietnamese {
     static let alreadyInList = "Số này đã có trong danh sách."
 
     static let localOnlySaved = "Đã lưu trên máy. Bản cài thử này chưa chặn được cuộc gọi."
+
+    /// The question after a second number that starts like one already blocked.
+    static func rangeOffer(_ suggestion: RangeSuggestion) -> String {
+        let name = NumberDisplay.formatted(pattern: suggestion.pattern)
+        let kind = suggestion.targetLength >= 12 ? "số bàn" : "số"
+        return "Bạn đã chặn \(suggestion.coveredRuleIDs.count) số bắt đầu bằng \(name). "
+            + "Chặn cả dải sẽ chặn \(count(suggestion.count)) \(kind), "
+            + "từ \(NumberDisplay.formatted(number: suggestion.first)) đến \(NumberDisplay.formatted(number: suggestion.last))."
+    }
 }
