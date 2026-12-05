@@ -19,7 +19,7 @@
                BlueprintIdentifier = "3E01577D7254796503E81A22"
                BuildableName = "CallDirectoryExtension.appex"
                BlueprintName = "CallDirectoryExtension"
-               ReferencedContainer = "container:ChanCuocGoi.xcodeproj">
+               ReferencedContainer = "container:AntiCall.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -31,9 +31,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "190847ADDD42794A083ED47C"
-               BuildableName = "ChanCuocGoi.app"
-               BlueprintName = "ChanCuocGoi"
-               ReferencedContainer = "container:ChanCuocGoi.xcodeproj">
+               BuildableName = "AntiCall.app"
+               BlueprintName = "AntiCall"
+               ReferencedContainer = "container:AntiCall.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -48,9 +48,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "190847ADDD42794A083ED47C"
-            BuildableName = "ChanCuocGoi.app"
-            BlueprintName = "ChanCuocGoi"
-            ReferencedContainer = "container:ChanCuocGoi.xcodeproj">
+            BuildableName = "AntiCall.app"
+            BlueprintName = "AntiCall"
+            ReferencedContainer = "container:AntiCall.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -73,9 +73,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "190847ADDD42794A083ED47C"
-            BuildableName = "ChanCuocGoi.app"
-            BlueprintName = "ChanCuocGoi"
-            ReferencedContainer = "container:ChanCuocGoi.xcodeproj">
+            BuildableName = "AntiCall.app"
+            BlueprintName = "AntiCall"
+            ReferencedContainer = "container:AntiCall.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -92,9 +92,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "190847ADDD42794A083ED47C"
-            BuildableName = "ChanCuocGoi.app"
-            BlueprintName = "ChanCuocGoi"
-            ReferencedContainer = "container:ChanCuocGoi.xcodeproj">
+            BuildableName = "AntiCall.app"
+            BlueprintName = "AntiCall"
+            ReferencedContainer = "container:AntiCall.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>

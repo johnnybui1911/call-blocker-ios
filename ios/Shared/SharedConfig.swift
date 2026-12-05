@@ -33,6 +33,8 @@ enum SharedConfig {
     static func localDirectory() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        // Legacy folder name from before the AntiCall rename. Keep it, or
+        // installed apps lose rules saved while App Groups were off.
         return base.appendingPathComponent("ChanCuocGoi", isDirectory: true)
     }
 

@@ -9,7 +9,7 @@ Source đang ở GitHub `johnnybui1911/call-blocker-ios`, nhánh `main`, commit 
 ## Kiến trúc
 
 ```
-SwiftUI app (ChanCuocGoi)
+SwiftUI app (AntiCall)
     RuleStore  --rules.json-->  App Group container  (hoặc Application Support)
     RuleStore  --blocklist.bin-> App Group container
     RuleStore  --reloadExtension--> CXCallDirectoryManager
@@ -25,13 +25,13 @@ BlockerCore (Swift package, Foundation)
 
 ### Project
 
-- `project.yml` là nguồn của XcodeGen. `ChanCuocGoi.xcodeproj` đã generate và commit (`objectVersion` 77, cần Xcode 16 trở lên). Chỉ chạy `xcodegen generate` khi sửa `project.yml`.
+- `project.yml` là nguồn của XcodeGen. `AntiCall.xcodeproj` đã generate và commit (`objectVersion` 77, cần Xcode 16 trở lên). Chỉ chạy `xcodegen generate` khi sửa `project.yml`.
 - Deployment target iOS 16.0. `TARGETED_DEVICE_FAMILY = 1` (chỉ iPhone). Swift 5. Ngôn ngữ project `vi`. UI là SwiftUI.
-- Scheme `ChanCuocGoi` build cả app và extension.
+- Scheme `AntiCall` build cả app và extension.
 
 | Target | Loại | Source | Việc |
 | --- | --- | --- | --- |
-| `ChanCuocGoi` | application | `ios/App`, `ios/Shared` | SwiftUI. Màn hình và lưu quy tắc |
+| `AntiCall` | application | `ios/App`, `ios/Shared` | SwiftUI. Màn hình và lưu quy tắc |
 | `CallDirectoryExtension` | app-extension | `ios/Extension`, `ios/Shared` | Call Directory. `NSExtensionPointIdentifier` = `com.apple.callkit.call-directory`. Class `CallDirectoryHandler` |
 
 App nhúng extension (`embed: true`). Cả hai link product `BlockerCore`.
@@ -89,7 +89,7 @@ Không có App Group thì bước 4 chỉ ghi `rules.json` cục bộ, không gh
 Tên hằng `RuleArchive.fileName`. Mảng `BlockRule`.
 
 - Có App Group: trong container `group.<BUNDLE_PREFIX>`.
-- Không có App Group: Application Support của app, thư mục `ChanCuocGoi`. Extension không đọc được chỗ này.
+- Không có App Group: Application Support của app, thư mục `ChanCuocGoi` (tên cũ, giữ nguyên để không mất quy tắc đã lưu). Extension không đọc được chỗ này.
 - Lần đầu container App Group mở được, nếu group chưa có `rules.json` mà máy còn bản cục bộ, app copy sang. Không ghi đè file đã có trong group.
 
 ### `blocklist.bin`
