@@ -21,18 +21,19 @@ public struct RangeSuggestion: Equatable, Sendable {
     /// range stays a real range (1,000 mobile or 10,000 landline numbers at most narrow).
     public static let maximumProposedDigits = 7
 
-    /// Looks for an enabled single number of the same length that starts with the
-    /// same 6 or 7 digits as `newRule`, and proposes the range they share.
+    /// Looks for an enabled, blocked single number of the same length that starts with
+    /// the same 6 or 7 digits as `newRule`, and proposes the range they share.
+    /// Warn-only entries never count: the offer is about numbers the user blocked.
     /// Returns nil when nothing matches, when an enabled entry already blocks the
     /// new number, when that range is already in the list, or when the range would
     /// push the list past the cap.
     public static func suggest(after newRule: BlockRule, in rules: [BlockRule]) -> RangeSuggestion? {
-        guard newRule.kind == .fullNumber, newRule.enabled,
+        guard newRule.kind == .fullNumber, newRule.enabled, newRule.action == .block,
               case .success(let newRange) = ExpansionMath.range(for: newRule) else { return nil }
         let others = rules.filter { $0.id != newRule.id }
 
         let alreadyCovered = others.contains { rule in
-            guard rule.enabled, rule.kind == .prefix,
+            guard rule.enabled, rule.action == .block, rule.kind == .prefix,
                   case .success(let range) = ExpansionMath.range(for: rule) else { return false }
             return range.lower <= newRange.lower && newRange.upper <= range.upper
         }
@@ -40,7 +41,8 @@ public struct RangeSuggestion: Equatable, Sendable {
 
         let length = newRule.pattern.count
         var bestShared = 0
-        for rule in others where rule.enabled && rule.kind == .fullNumber && rule.pattern.count == length && rule.pattern != newRule.pattern {
+        for rule in others where rule.enabled && rule.action == .block && rule.kind == .fullNumber
+            && rule.pattern.count == length && rule.pattern != newRule.pattern {
             bestShared = max(bestShared, sharedPrefixLength(rule.pattern, newRule.pattern))
         }
         // Count digits the way they are typed: national, with the leading 0.
@@ -57,7 +59,8 @@ public struct RangeSuggestion: Equatable, Sendable {
         if BlocklistBuild.evaluate(rules: others + [newRule, candidate]).hardCapExceeded { return nil }
 
         let covered = (others + [newRule]).filter { rule in
-            guard rule.kind == .fullNumber, case .success(let range) = ExpansionMath.range(for: rule) else { return false }
+            guard rule.kind == .fullNumber, rule.action == .block,
+                  case .success(let range) = ExpansionMath.range(for: rule) else { return false }
             return span.first <= range.lower && range.upper <= span.last
         }.map(\.id)
 
@@ -65,10 +68,11 @@ public struct RangeSuggestion: Equatable, Sendable {
                                first: span.first, last: span.last, coveredRuleIDs: covered)
     }
 
-    /// The entry to save when the user accepts.
-    public func makeRule(id: UUID = UUID()) -> BlockRule {
+    /// The entry to save when the user accepts: blocked, or only warned when the
+    /// user is not sure about the whole range.
+    public func makeRule(id: UUID = UUID(), action: RuleAction = .block, note: String = "") -> BlockRule {
         BlockRule(id: id, kind: .prefix, rawInput: nationalPattern, pattern: pattern,
-                  targetLength: targetLength, enabled: true, note: "")
+                  targetLength: targetLength, enabled: true, note: note, action: action)
     }
 
     private static func sharedPrefixLength(_ lhs: String, _ rhs: String) -> Int {

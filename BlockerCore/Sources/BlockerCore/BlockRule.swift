@@ -5,6 +5,15 @@ public enum RuleKind: String, Codable, Equatable, Sendable {
     case fullNumber
 }
 
+/// What happens when a number in the entry calls.
+public enum RuleAction: String, Codable, Equatable, Sendable {
+    /// iOS silences the call.
+    case block
+    /// The phone still rings and iOS shows the entry's note as the caller label
+    /// (a Call Directory identification entry).
+    case warn
+}
+
 public struct BlockRule: Codable, Equatable, Identifiable, Sendable {
     public var id: UUID
     public var kind: RuleKind
@@ -17,6 +26,8 @@ public struct BlockRule: Codable, Equatable, Identifiable, Sendable {
     public var targetLength: Int
     public var enabled: Bool
     public var note: String
+    /// Lists saved before warn-only existed have no `action`; they read as `.block`.
+    public var action: RuleAction
 
     public init(
         id: UUID,
@@ -25,7 +36,8 @@ public struct BlockRule: Codable, Equatable, Identifiable, Sendable {
         pattern: String,
         targetLength: Int,
         enabled: Bool,
-        note: String
+        note: String,
+        action: RuleAction = .block
     ) {
         self.id = id
         self.kind = kind
@@ -34,6 +46,23 @@ public struct BlockRule: Codable, Equatable, Identifiable, Sendable {
         self.targetLength = targetLength
         self.enabled = enabled
         self.note = note
+        self.action = action
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, kind, rawInput, pattern, targetLength, enabled, note, action
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        kind = try container.decode(RuleKind.self, forKey: .kind)
+        rawInput = try container.decode(String.self, forKey: .rawInput)
+        pattern = try container.decode(String.self, forKey: .pattern)
+        targetLength = try container.decode(Int.self, forKey: .targetLength)
+        enabled = try container.decode(Bool.self, forKey: .enabled)
+        note = try container.decode(String.self, forKey: .note)
+        action = try container.decodeIfPresent(RuleAction.self, forKey: .action) ?? .block
     }
 }
 
@@ -123,7 +152,8 @@ public enum RuleFactory {
         rawInput: String,
         targetLength: Int,
         enabled: Bool,
-        note: String
+        note: String,
+        action: RuleAction = .block
     ) -> Result<BlockRule, RuleValidationError> {
         let preview = preview(kind: kind, rawInput: rawInput, targetLength: targetLength)
         if let error = preview.error {
@@ -139,7 +169,8 @@ public enum RuleFactory {
             pattern: pattern,
             targetLength: targetLength,
             enabled: enabled,
-            note: note.trimmingCharacters(in: .whitespacesAndNewlines)
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            action: action
         )
         return .success(rule)
     }

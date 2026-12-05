@@ -45,3 +45,23 @@ public struct NumberRange: Equatable, Sendable {
         return result
     }
 }
+
+public extension NumberRange {
+    /// The parts of `range` not covered by `taken`. `taken` must be merged
+    /// (strictly ascending, disjoint). The result is strictly ascending.
+    static func subtract(_ taken: [NumberRange], from range: NumberRange) -> [NumberRange] {
+        var pieces: [NumberRange] = []
+        var cursor = range.lower
+        for cut in taken {
+            if cut.upper < cursor { continue }
+            if cut.lower > range.upper { break }
+            if cut.lower > cursor {
+                pieces.append(NumberRange(lower: cursor, upper: cut.lower - 1))
+            }
+            if cut.upper >= range.upper { return pieces }
+            cursor = cut.upper + 1
+        }
+        pieces.append(NumberRange(lower: cursor, upper: range.upper))
+        return pieces
+    }
+}

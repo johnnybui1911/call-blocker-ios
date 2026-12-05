@@ -9,12 +9,16 @@ public enum RuleLookup {
         case invalid
         /// A complete number that enabled entries block.
         case blocked(by: [BlockRule])
+        /// A complete number that only enabled warn-only entries cover: it rings with a label.
+        case warned(by: [BlockRule])
         /// Only paused entries cover it, so calls still ring.
         case paused(by: [BlockRule])
         /// A complete number nothing covers.
         case notBlocked(pattern: String)
         /// A partial number whose whole range enabled entries block.
         case rangeBlocked(by: [BlockRule])
+        /// A partial number whose whole range only enabled warn-only entries cover.
+        case rangeWarned(by: [BlockRule])
     }
 
     public static func verdict(for query: String, in rules: [BlockRule]) -> Verdict {
@@ -25,8 +29,11 @@ public enum RuleLookup {
         if pattern.count == full {
             guard let value = UInt64(pattern) else { return .invalid }
             let covering = rules.filter { covers($0, value: value, length: pattern.count) }
+            // Blocking wins over warning, the same way the list is built.
             let enabled = covering.filter(\.enabled)
-            if !enabled.isEmpty { return .blocked(by: enabled) }
+            let blocking = enabled.filter { $0.action == .block }
+            if !blocking.isEmpty { return .blocked(by: blocking) }
+            if !enabled.isEmpty { return .warned(by: enabled) }
             if !covering.isEmpty { return .paused(by: covering) }
             return .notBlocked(pattern: pattern)
         }
@@ -34,7 +41,9 @@ public enum RuleLookup {
         let enclosing = rules.filter { rule in
             rule.enabled && rule.kind == .prefix && rule.targetLength == full && pattern.hasPrefix(rule.pattern)
         }
-        return enclosing.isEmpty ? .none : .rangeBlocked(by: enclosing)
+        let blocking = enclosing.filter { $0.action == .block }
+        if !blocking.isEmpty { return .rangeBlocked(by: blocking) }
+        return enclosing.isEmpty ? .none : .rangeWarned(by: enclosing)
     }
 
     /// Entries worth showing for what was typed: digits that appear in the number,
