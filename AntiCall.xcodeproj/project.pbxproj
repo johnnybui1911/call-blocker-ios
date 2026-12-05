@@ -13,7 +13,7 @@
 		1ECBBBD0664DC679E0671465 /* ShieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4A70453979F4A805512969 /* ShieldView.swift */; };
 		2B69FFE52ECD4ABD551EB1A6 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A93FC68D31A11A624AA4FBBC /* ActivityView.swift */; };
 		310903F886B4CFA327953AA2 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DDCB4DA31621BD3BA694FE /* Feedback.swift */; };
-		43FBE9B61B93F57C314D776A /* ChanCuocGoiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345A79468760236127D3574B /* ChanCuocGoiApp.swift */; };
+		43FBE9B61B93F57C314D776A /* AntiCallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345A79468760236127D3574B /* AntiCallApp.swift */; };
 		6907612725A8843AD8C7DDDA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B176404E2C8F726B07251942 /* PrivacyInfo.xcprivacy */; };
 		7E020F8D567D2A100281B491 /* CallDirectoryExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2864B8D533643C2E9A59021D /* CallDirectoryExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		844C7D447178AEB178907D72 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E10B86FEF30D1F65F60B1B9 /* Theme.swift */; };
@@ -60,11 +60,11 @@
 		1E10B86FEF30D1F65F60B1B9 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		2864B8D533643C2E9A59021D /* CallDirectoryExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CallDirectoryExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2A441BBB0AD2DDCF6A972F0B /* SharedConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedConfig.swift; sourceTree = "<group>"; };
-		345A79468760236127D3574B /* ChanCuocGoiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChanCuocGoiApp.swift; sourceTree = "<group>"; };
+		345A79468760236127D3574B /* AntiCallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntiCallApp.swift; sourceTree = "<group>"; };
 		4B5A3C0425A9B1A9E5A2DA49 /* Extension.AppGroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Extension.AppGroup.entitlements; sourceTree = "<group>"; };
 		621DE51064536AE96DDDADE3 /* RuleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleStore.swift; sourceTree = "<group>"; };
 		6988A6425ECBF63C918394C4 /* App.NoGroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.NoGroup.entitlements; sourceTree = "<group>"; };
-		6F8F91728B54ABE58A7B00F1 /* ChanCuocGoi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ChanCuocGoi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F8F91728B54ABE58A7B00F1 /* AntiCall.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AntiCall.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A4A70453979F4A805512969 /* ShieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldView.swift; sourceTree = "<group>"; };
 		807E6204AA3BBC4172DD0D4E /* Vietnamese.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vietnamese.swift; sourceTree = "<group>"; };
 		A186C60BA5F4B35DB0FD5BFD /* CallDirectoryHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallDirectoryHandler.swift; sourceTree = "<group>"; };
@@ -149,7 +149,7 @@
 				A93FC68D31A11A624AA4FBBC /* ActivityView.swift */,
 				B720687835F3A6654840B490 /* Assets.xcassets */,
 				C51DEB0B2EDD2E10467EE064 /* BlockNumberSheet.swift */,
-				345A79468760236127D3574B /* ChanCuocGoiApp.swift */,
+				345A79468760236127D3574B /* AntiCallApp.swift */,
 				EE71D83A2E3AEE379C645E3D /* ExtensionStatus.swift */,
 				13DDCB4DA31621BD3BA694FE /* Feedback.swift */,
 				F77583B107849C54BF763BF1 /* HomeView.swift */,
@@ -177,7 +177,7 @@
 			isa = PBXGroup;
 			children = (
 				2864B8D533643C2E9A59021D /* CallDirectoryExtension.appex */,
-				6F8F91728B54ABE58A7B00F1 /* ChanCuocGoi.app */,
+				6F8F91728B54ABE58A7B00F1 /* AntiCall.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -201,9 +201,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		190847ADDD42794A083ED47C /* ChanCuocGoi */ = {
+		190847ADDD42794A083ED47C /* AntiCall */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 83AD9EE5A38BF013F2424634 /* Build configuration list for PBXNativeTarget "ChanCuocGoi" */;
+			buildConfigurationList = 83AD9EE5A38BF013F2424634 /* Build configuration list for PBXNativeTarget "AntiCall" */;
 			buildPhases = (
 				BB4FD608D06FF7F2E246D18E /* Sources */,
 				8884577207516561E4D907AA /* Resources */,
@@ -215,12 +215,12 @@
 			dependencies = (
 				E6EB31CE46047087D0F86AFB /* PBXTargetDependency */,
 			);
-			name = ChanCuocGoi;
+			name = AntiCall;
 			packageProductDependencies = (
 				255A002450CA4DEC0C419743 /* BlockerCore */,
 			);
-			productName = ChanCuocGoi;
-			productReference = 6F8F91728B54ABE58A7B00F1 /* ChanCuocGoi.app */;
+			productName = AntiCall;
+			productReference = 6F8F91728B54ABE58A7B00F1 /* AntiCall.app */;
 			productType = "com.apple.product-type.application";
 		};
 		3E01577D7254796503E81A22 /* CallDirectoryExtension */ = {
@@ -262,7 +262,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 8212923B9F024E9D3ABA4322 /* Build configuration list for PBXProject "ChanCuocGoi" */;
+			buildConfigurationList = 8212923B9F024E9D3ABA4322 /* Build configuration list for PBXProject "AntiCall" */;
 			developmentRegion = vi;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -279,7 +279,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				190847ADDD42794A083ED47C /* ChanCuocGoi */,
+				190847ADDD42794A083ED47C /* AntiCall */,
 				3E01577D7254796503E81A22 /* CallDirectoryExtension */,
 			);
 		};
@@ -312,7 +312,7 @@
 			files = (
 				2B69FFE52ECD4ABD551EB1A6 /* ActivityView.swift in Sources */,
 				923DAA731D9A296D7AAE797A /* BlockNumberSheet.swift in Sources */,
-				43FBE9B61B93F57C314D776A /* ChanCuocGoiApp.swift in Sources */,
+				43FBE9B61B93F57C314D776A /* AntiCallApp.swift in Sources */,
 				F7A4CB112C7D844730075588 /* ExtensionStatus.swift in Sources */,
 				310903F886B4CFA327953AA2 /* Feedback.swift in Sources */,
 				108F8C9F033282EC3DA2122F /* HomeView.swift in Sources */,
@@ -429,7 +429,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
-				PRODUCT_NAME = ChanCuocGoi;
+				PRODUCT_NAME = AntiCall;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -512,7 +512,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
-				PRODUCT_NAME = ChanCuocGoi;
+				PRODUCT_NAME = AntiCall;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -553,7 +553,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		8212923B9F024E9D3ABA4322 /* Build configuration list for PBXProject "ChanCuocGoi" */ = {
+		8212923B9F024E9D3ABA4322 /* Build configuration list for PBXProject "AntiCall" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				403BC2E95C6752B1E63FCC66 /* Debug */,
@@ -562,7 +562,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		83AD9EE5A38BF013F2424634 /* Build configuration list for PBXNativeTarget "ChanCuocGoi" */ = {
+		83AD9EE5A38BF013F2424634 /* Build configuration list for PBXNativeTarget "AntiCall" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4B8A59C88DA741B8F824BF5C /* Debug */,

@@ -13,7 +13,7 @@ Config/Signing.xcconfig          ← sửa Team, prefix bundle, bật/tắt App 
 Config/App.xcconfig              ← đừng sửa
 Config/Extension.xcconfig        ← đừng sửa
 project.yml                      ← XcodeGen
-ChanCuocGoi.xcodeproj            ← project đã generate, mở được ngay
+AntiCall.xcodeproj               ← project đã generate, mở được ngay
 BlockerCore/                     ← logic dùng chung, test được trên Linux
 ios/App/                         ← SwiftUI
 ios/Extension/                   ← Call Directory Extension
@@ -72,11 +72,11 @@ Nếu bạn đã chọn Team trong Signing & Capabilities, Xcode có thể ghi �
    ```bash
    brew install xcodegen
    xcodegen generate
-   open ChanCuocGoi.xcodeproj
+   open AntiCall.xcodeproj
    ```
 
-5. Scheme `ChanCuocGoi`. Destination: iPhone của bạn, không phải Simulator.
-6. Signing & Capabilities của target `ChanCuocGoi` và `CallDirectoryExtension`: Automatically manage signing, cùng một Team.
+5. Scheme `AntiCall`. Destination: iPhone của bạn, không phải Simulator.
+6. Signing & Capabilities của target `AntiCall` và `CallDirectoryExtension`: Automatically manage signing, cùng một Team.
 7. Run. Lần đầu iPhone hỏi tin cậy nhà phát triển: Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị → tin cậy Apple ID của bạn.
 8. Profile miễn phí hết hạn sau **7 ngày**. Hết hạn thì app không mở được cho đến khi bạn cắm máy và Run lại từ Xcode.
 

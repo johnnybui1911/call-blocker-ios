@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 @main
-struct ChanCuocGoiApp: App {
+struct AntiCallApp: App {
     @StateObject private var store: RuleStore
     @StateObject private var status: ExtensionStatus
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
