@@ -112,7 +112,7 @@ Muốn thử xem máy bạn có ký được App Group hay không: đặt `ENABL
 
 Lần đầu container App Group mở được, nếu trong App Group chưa có `rules.json` mà máy còn bản lưu cục bộ, app copy file đó sang. Không ghi đè quy tắc đã có trong App Group.
 
-Đổi team thường buộc xóa app (iOS không cài đè khác chữ ký). Xóa app là mất dữ liệu cục bộ. Trước khi xóa: menu `…` ở góc trên → **Sao lưu danh sách**. Cài bản mới → **Khôi phục danh sách**.
+Đổi team thường buộc xóa app (iOS không cài đè khác chữ ký). Xóa app là mất dữ liệu cục bộ. Trước khi xóa: menu `…` ở góc trên → **Gửi danh sách chặn** và lưu tệp vào Tệp. Cài bản mới → **Nhận danh sách từ tệp**.
 
 ## Chuyển sang Team trả phí
 
@@ -128,8 +128,8 @@ Khi Apple Developer Program đã active (thường một đến hai ngày sau kh
 
    Giữ nguyên `BUNDLE_PREFIX` nếu bundle id đó đăng ký được cho team mới. Nếu portal báo bundle id đã thuộc team khác, đổi prefix.
 3. Nếu Build Settings còn Development Team cứng của Personal Team, xóa để lấy `$(TEAM_ID)`.
-4. Trên iPhone, sao lưu danh sách, xóa app cũ, Run lại.
-5. Khôi phục danh sách. App ghi `blocklist.bin` vào App Group và gọi `reloadExtension`.
+4. Trên iPhone, gửi danh sách chặn vào Tệp, xóa app cũ, Run lại.
+5. Nhận danh sách từ tệp, giữ mọi dòng, bấm Thêm. App ghi `blocklist.bin` vào App Group và gọi `reloadExtension`.
 6. Bật extension trong Cài đặt (mục dưới).
 7. Xcode automatic signing sẽ tạo App Group `group.<BUNDLE_PREFIX>` nếu team trả phí cho phép. Nếu không, vào [Identifiers](https://developer.apple.com/account/resources/identifiers/list) → App Groups, tạo đúng ID đó, rồi bật App Groups cho **cả** App ID của app và của extension.
 
@@ -217,6 +217,15 @@ File `blocklist.bin` (không phải JSON trong UserDefaults):
 
 Extension đọc tuần tự và gọi `addBlockingEntry(withNextSequentialPhoneNumber:)`. Mỗi lần tải là full reload. Nếu iOS xin incremental, extension xóa hết rồi thêm lại toàn bộ.
 
+## Tính năng đợt 1
+
+- **Hướng dẫn bật tự mở.** Lần đầu mở app, màn “Bật chặn cuộc gọi” tự hiện. Bước cuối mời dán số vừa gọi làm phiền (nút Dán của iOS, không hỏi quyền). Màn này thôi tự mở khi iOS báo đã bật, hoặc khi danh sách đã có số đầu tiên. Cờ lưu ở `UserDefaults` khóa `setupGuideDone`.
+- **Gợi ý chặn cả dải.** Khi một số mới được chặn và trùng ít nhất 6 chữ số đầu với một số đang chặn cùng độ dài, app hỏi “Chặn cả dải …?” và nói số lượng: 6 chữ số đầu là 10.000 số di động hoặc 100.000 số bàn; trùng từ 7 chữ số trở lên thì đề nghị dải 7 chữ số (1.000 / 10.000 số). Không hỏi khi số đã nằm trong một dải đang bật, khi dải đó đã có trong danh sách, hoặc khi dải làm danh sách vượt 2 triệu số. Hai số lẻ vẫn giữ nguyên trong danh sách (ghi chú không mất); danh sách gửi cho iOS tự bỏ phần trùng. Logic: `BlockerCore/RangeSuggestion.swift`.
+- **Gửi và nhận danh sách bằng tệp.** Menu `…` → **Gửi danh sách chặn** mở bảng Chia sẻ (AirDrop, Zalo, Tệp…) với tệp `AntiCall-danh-sach.anticall`. Nội dung tệp vẫn là JSON của bản sao lưu cũ. App khai báo kiểu `$(APP_BUNDLE_ID).list` (đuôi `.anticall`, theo `public.json`) và nhận cả `.json` cũ. Mở tệp từ AirDrop/Zalo/Tệp, hoặc chọn **Nhận danh sách từ tệp**, sẽ hiện màn xem trước: từng dòng có ô chọn, dòng đã có hoặc trùng hay không đọc được thì bị khóa, tổng số chặn thêm tính trực tiếp, nút Thêm tắt khi vượt trần. Chỉ gộp, không thay danh sách cũ. Mỗi dòng được dựng lại từ chữ số và kiểm tra lại; tối đa 5.000 dòng, 2 MB. Logic: `BlockerCore/ListImport.swift`.
+- **Tra nhanh.** Ô tìm trên danh sách: gõ một số đầy đủ để biết “Đang bị chặn” (bởi đầu số nào), “Chưa chặn: đang tạm ngưng”, hay “Chưa chặn” (kèm nút chặn số đó); gõ một phần số hoặc chữ trong ghi chú để lọc danh sách. Logic: `BlockerCore/RuleLookup.swift`.
+
+Bản Debug có thêm trạng thái mẫu cho ảnh chụp Simulator: `-demoState first-run|first-run-on|act-suggest`, `-lookup <chuỗi>` và `-openFile <đường dẫn>` (cùng đường đi với tệp mở từ AirDrop).
+
 ## Giới hạn iOS
 
 Chưa đo trên máy thật trong môi trường viết code này (không có Xcode, không có iPhone, Call Directory không chạy trên Simulator). Ngưỡng trong app là chỗ đứng an toàn, phải kiểm tra lại khi bạn cài:
@@ -248,7 +257,7 @@ Trên Mac hoặc Linux, trong `BlockerCore`:
 swift test
 ```
 
-Test gồm chuẩn hóa, mở rộng `028888` ra 100.000 số (`842888800000` … `842888899999`), sắp tăng dần, gộp trùng, ước tính, ngưỡng 1 triệu / 2 triệu, và đọc lại file nhị phân.
+Test gồm chuẩn hóa, gợi ý chặn cả dải, đọc tệp danh sách nhận được, tra số, mở rộng `028888` ra 100.000 số (`842888800000` … `842888899999`), sắp tăng dần, gộp trùng, ước tính, ngưỡng 1 triệu / 2 triệu, và đọc lại file nhị phân.
 
 ## Lỗi thường gặp
 

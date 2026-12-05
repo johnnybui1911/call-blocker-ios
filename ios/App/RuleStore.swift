@@ -24,6 +24,9 @@ final class RuleStore: ObservableObject {
     @Published private(set) var reloadFailed = false
     /// Goes up each time a new number starts being blocked. The home screen answers with feedback.
     @Published private(set) var blockedCount = 0
+    /// Set after a newly blocked number shares its first 6–7 digits with another one.
+    /// The home screen offers the whole range, then clears it.
+    @Published var rangeSuggestion: RangeSuggestion?
 
     private let previewMode: Bool
     /// Debug demo only: makes saving fail so the error toast can be shown.
@@ -100,6 +103,9 @@ final class RuleStore: ObservableObject {
         let saved = commit(next, reloadAfterSave: true)
         if saved && blocksNow {
             blockedCount += 1
+            if rule.kind == .fullNumber {
+                rangeSuggestion = RangeSuggestion.suggest(after: rule, in: rules)
+            }
         }
     }
 
@@ -116,25 +122,14 @@ final class RuleStore: ObservableObject {
         commit(next, reloadAfterSave: true)
     }
 
-    func replaceAll(with imported: [BlockRule]) {
-        let importedBuild = BlocklistBuild.evaluate(rules: imported)
-        if importedBuild.hardCapExceeded {
-            do {
-                try persist(imported, publishBlocklist: false)
-            } catch {
-                banner = .error("Không khôi phục được. \(error.localizedDescription)")
-                return
-            }
-            rules = imported
-            build = importedBuild
-            banner = .error(Vietnamese.hardCapMessage(count: importedBuild.mergedCount) + " Đã khôi phục danh sách nhưng chưa chặn số nào.")
-            return
-        }
-        commit(imported, reloadAfterSave: true)
+    /// Adds the rows the user kept from a received list. Returns false when nothing was saved.
+    @discardableResult
+    func merge(_ next: [BlockRule]) -> Bool {
+        commit(next, reloadAfterSave: true)
     }
 
     func exportFileURL() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("chan-cuoc-goi-sao-luu.json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(ListFile.exportFileName)
         try RuleArchive.save(rules, to: url)
         return url
     }
