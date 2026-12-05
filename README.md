@@ -231,7 +231,7 @@ Bản Debug có thêm trạng thái mẫu cho ảnh chụp Simulator: `-demoStat
 Mỗi số hoặc dải số trong danh sách có một trong hai cách xử lý, chọn ở màn **Chặn số** (mục “Khi số này gọi đến”):
 
 - **Chặn**: như trước, máy không đổ chuông.
-- **Chỉ cảnh báo**: máy vẫn đổ chuông, iOS hiện dòng ghi chú của bạn thay cho số (cả trên màn cuộc gọi đến và trong mục Gần đây). Ghi chú trống thì hiện “Cảnh báo (AntiCall)”. App không bao giờ tự gắn chữ “lừa đảo”.
+- **Chỉ cảnh báo**: máy vẫn đổ chuông, iOS hiện kèm dòng ghi chú của bạn trên màn cuộc gọi đến. Ghi chú trống thì hiện “Cảnh báo (AntiCall)”. App không bao giờ tự gắn chữ “lừa đảo”.
 
 Dùng cho dải số bạn chưa chắc, ví dụ đầu số mà shipper cũng hay gọi. Khi app đề nghị chặn cả dải, có thêm nút **Chỉ cảnh báo cả dải**.
 

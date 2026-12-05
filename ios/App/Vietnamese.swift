@@ -120,7 +120,7 @@ enum Vietnamese {
         case .block:
             return "Máy không đổ chuông khi số này gọi đến."
         case .warn:
-            return "Máy vẫn đổ chuông và hiện dòng ghi chú bên dưới thay cho số. Hợp với dải số bạn chưa chắc."
+            return "Máy vẫn đổ chuông, kèm dòng ghi chú bên dưới. Hợp với dải số bạn chưa chắc."
         }
     }
 
